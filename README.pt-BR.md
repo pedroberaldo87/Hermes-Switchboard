@@ -173,7 +173,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
    hermes plugins install pedroberaldo87/hermes-switchboard/plugin --enable
    ```
 
-2. No Hermes Desktop, abra **Capabilities → Plugins** e ligue **Desktop** no Hermes Switchboard.
+2. No Hermes Desktop, abra **Hermes Market → Plugins** e ligue o **Hermes Switchboard**. No visual clássico, o menu se chama **Capabilities**.
 3. Clique no item novo da barra.
 
 - **Não aparece na lista?** Aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
