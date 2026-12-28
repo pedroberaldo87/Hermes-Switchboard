@@ -36,7 +36,7 @@ def cli() -> str | None:
 
 def env(folder: str) -> dict[str, str]:
     """For Claude Code to work on the login of this folder and no other. Its own default folder goes without the variable."""
-    out = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
+    out = store.small_env()
     if folder != os.path.realpath(os.path.expanduser("~/.claude")):
         out["CLAUDE_CONFIG_DIR"] = folder
     return out
@@ -49,7 +49,8 @@ def locked() -> bool:
         return False
     try:
         return subprocess.run(["/usr/bin/security", "show-keychain-info", os.path.expanduser("~/Library/Keychains/login.keychain-db")],
-                              stdin=subprocess.DEVNULL, capture_output=True, timeout=10).returncode == 36  # no window to unlock it
+                              env=store.small_env(), stdin=subprocess.DEVNULL, capture_output=True,
+                              timeout=10).returncode == 36  # no window to unlock it
     except (OSError, subprocess.SubprocessError):
         return False
 

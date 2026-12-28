@@ -260,6 +260,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 <summary><b>What it runs and reads</b></summary>
 
 - **`claude auth status`:** to know whose login each folder holds.
+- **What Claude Code and the Mac commands receive:** a short list of environment variables, with no API key or token from Hermes.
 - **On a Mac:** `scutil --get ComputerName`, for the name of the machine.
   - And `security show-keychain-info`, which only says whether the Keychain is locked.
 - **Only when you sign in:** `claude auth login` for Claude, or `hermes auth add <provider>` for the others.

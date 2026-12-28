@@ -260,6 +260,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 <summary><b>O que ele roda e lê</b></summary>
 
 - **`claude auth status`:** para saber de quem é o login de cada pasta.
+- **O que o Claude Code e os comandos do Mac recebem:** uma lista curta de variáveis de ambiente, sem chave nem token do Hermes.
 - **No Mac:** `scutil --get ComputerName`, para o nome da máquina.
   - E `security show-keychain-info`, que só diz se as Chaves estão trancadas.
 - **Só quando você faz login:** `claude auth login` para o Claude, ou `hermes auth add <provedor>` para os outros.

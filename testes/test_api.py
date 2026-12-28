@@ -748,6 +748,26 @@ def test_so_o_cadeado_das_chaves_e_perguntado(api, monkeypatch, sistema, codigo,
     assert who.locked() is diz and pedidos == (["show-keychain-info"] if sistema == "darwin" else [])
 
 
+def test_nenhum_outro_programa_recebe_chave_de_outro_servico(api, casa, monkeypatch):
+    who, store, vistos = api.mod.who, api.mod.store, []
+    chaves = ("OPENAI_API_KEY", "TELEGRAM_BOT_TOKEN", "AWS_SECRET_ACCESS_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "HERMES_HOME")
+    for k in chaves:
+        monkeypatch.setenv(k, "segredo")
+    for k in ("https_proxy", "NODE_EXTRA_CA_CERTS", "LC_ALL"):
+        monkeypatch.setenv(k, "passa")
+    real = who.subprocess.run
+    monkeypatch.setattr(who.subprocess, "run", lambda cmd, **k: vistos.append((cmd[-1], k.get("env"))) or real(cmd, **k))
+    monkeypatch.setattr(who.sys, "platform", "darwin")
+    who.locked()
+    who.claude(str(casa / ".claude"), now=True)
+    store.machine.cache_clear()
+    store.machine()
+    assert len(vistos) >= 3
+    for quem, env in vistos:
+        assert env is not None and not set(chaves) & set(env), quem
+        assert env["PATH"] and env["HOME"] and all(env[k] == "passa" for k in ("https_proxy", "NODE_EXTRA_CA_CERTS", "LC_ALL"))
+
+
 def test_pasta_de_login_interrompido_por_reinicio_sai_no_proximo_login(api, casa, h):
     signin = api.mod.signin
     api.post("/sign-in", {"provider": api.mod.pool.CLAUDE})
