@@ -117,7 +117,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 
 | Recurso | O que você ganha |
 |:---|:---|
-| **Barra** | O mesmo percentual do cartão da conta em uso, sem média. A partir de 75% de uso, a reserva aparece ao lado |
+| **Barra** | O mesmo percentual do cartão da conta em uso, sem média. A reserva aparece ao lado quando qualquer limite chega a 75% de uso |
 | **Mouse em cima** | Todos os limites da conta em uso e quando renovam |
 | **Painel** | Escolha a máquina em cima e a conta embaixo. Cada cartão mostra os limites e quais máquinas usam a conta |
 | **Todas as máquinas** | Troque de conta em tudo de uma vez. Ele diz onde ainda falta um login |
@@ -179,7 +179,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 - **Não aparece na lista?** Aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
 - **Mais de uma máquina:** instale em cada Hermes que você quer ver.
 - **Antes de desinstalar em cada máquina**, mande `/accounts release` num chat do Hermes para liberar as contas reservadas.
-  - Se alguma continuar reservada, tente de novo antes de remover o plugin.
+  - Confira cada assinatura. Se alguma não carregar ou uma conta continuar reservada, resolva o problema e tente de novo antes de remover o plugin.
   - Depois rode `hermes plugins remove hermes-switchboard`.
 
 <details>

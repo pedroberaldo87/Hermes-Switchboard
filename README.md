@@ -117,7 +117,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 
 | Feature | What you get |
 |:---|:---|
-| **Status bar** | The same percentage as the active account’s card, not an average. From 75% usage, the spare appears beside it |
+| **Status bar** | The same percentage as the active account’s card, not an average. The spare appears beside it when any limit reaches 75% usage |
 | **Hover** | Every limit of the account in use, and when it renews |
 | **Panel** | Choose a machine on top and an account below. Every card shows its limits and which machines use it |
 | **All machines** | Change account everywhere at once. It says where a sign-in is still missing |
@@ -179,7 +179,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 - **Not on the list?** Press `⌘K` (`Ctrl K` on Windows and Linux) and run **Reload desktop plugins**.
 - **More than one machine:** install it on each Hermes you want to see.
 - **Before uninstalling on each machine**, send `/accounts release` in a Hermes chat to free reserved accounts.
-  - If any account stays reserved, retry before removing the plugin.
+  - Check each subscription. If one fails to load or an account stays reserved, resolve the issue and retry before removing the plugin.
   - Then run `hermes plugins remove hermes-switchboard`.
 
 <details>

@@ -35,7 +35,10 @@ arq = pathlib.Path(d) / ".claude.json" if d else pathlib.Path(os.environ["HOME"]
 def le():
     try: return json.loads(arq.read_text())
     except OSError: return {}
-if any(k in os.environ for k in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")): sys.exit("token herdado")
+if any(k in os.environ for k in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN")): sys.exit("token herdado")
+if os.name == "posix":
+    import pwd
+    if not os.environ.get("USER") == os.environ.get("LOGNAME") == pwd.getpwuid(os.getuid()).pw_name: sys.exit("identidade incorreta")
 acao = sys.argv[1:3]
 if acao == ["auth", "status"]:
     c = le(); ok = bool(c.get("oauthAccount")) and not c.get("caiu")

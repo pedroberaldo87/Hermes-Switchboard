@@ -164,11 +164,15 @@ def espera(api, fase, s=10):
 @pytest.mark.parametrize("provider", [CODEX, "xai-oauth", "minimax-oauth"])
 def test_login_hermes_isola_perfil(api, h, monkeypatch, provider):
     signin = api.mod.signin
+    (h / "active_profile").write_text("beta\n")
+    (h / "profiles/beta/.env").write_text("SWITCHBOARD_BETA=1\n")
+    (h / ".env").write_text("SWITCHBOARD_ROOT=1\n")
     monkeypatch.setenv("HERMES_HOME", str(h / "profiles/beta"))
     assert signin.store.root() == h
     monkeypatch.setenv("https_proxy", "http://proxy.example:8080")
     monkeypatch.setenv("NODE_EXTRA_CA_CERTS", "fixture")
-    for key in ("OPENAI_API_KEY", "TELEGRAM_BOT_TOKEN", "HERMES_PROFILE", "OTHER_SETTING", "LC_PRIVATE", "PYTHONPATH"):
+    for key in ("OPENAI_API_KEY", "TELEGRAM_BOT_TOKEN", "HERMES_PROFILE", "OTHER_SETTING", "LC_PRIVATE",
+                "PYTHONPATH", "USER", "LOGNAME"):
         monkeypatch.setenv(key, "fixture")
     # A real child checks its own environment. Never copy the environment into a diagnostic.
     probe = """
@@ -178,9 +182,15 @@ clean = not bad.intersection(os.environ) and 'fixture' not in os.environ.values(
 assert os.environ.get('https_proxy') == 'http://proxy.example:8080'
 root = pathlib.Path(sys.argv[1])
 assert pathlib.Path(os.environ['HERMES_HOME']) == root and os.environ['PYTHONUNBUFFERED'] == '1'
-(root / 'clean').write_text(str(clean))
+# Load the real CLI startup with the plugin's arguments, without dispatching auth.
+sys.argv = ['hermes', *sys.argv[2:]]
+from hermes_cli.main import get_hermes_home
+correct = get_hermes_home() == root and os.environ.get('SWITCHBOARD_ROOT') == '1' and 'SWITCHBOARD_BETA' not in os.environ
+(root / 'clean').write_text(str(clean and correct))
 """
-    monkeypatch.setattr(signin, "command", lambda p: [sys.executable, "-c", probe, str(h)])
+    line = signin.command(provider)
+    assert line[:3] == [sys.executable, "-m", "hermes_cli.main"]
+    monkeypatch.setattr(signin, "command", lambda p: [sys.executable, "-c", probe, str(h), *line[3:]])
     assert api.post("/sign-in", {"provider": provider})["ok"]
     assert espera(api, "error")["message"] == "sign_in_failed"  # no new account
     assert (h / "clean").read_text() == "True"
@@ -485,6 +495,8 @@ def pastas_novas(h):
 
 
 def test_login_do_claude_pelo_pop_up_entra_sem_virar_a_conta_em_uso(api, casa, h, motor, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("USER", "fixture")
+    monkeypatch.setenv("LOGNAME", "fixture")
     monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "fixture")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture")
     pool, store = motor
@@ -780,19 +792,22 @@ def test_nenhum_outro_programa_recebe_chave_de_outro_servico(api, casa, monkeypa
     chaves = ("OPENAI_API_KEY", "TELEGRAM_BOT_TOKEN", "AWS_SECRET_ACCESS_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "HERMES_HOME")
     for k in chaves:
         monkeypatch.setenv(k, "segredo")
-    for k in ("https_proxy", "NODE_EXTRA_CA_CERTS", "LC_ALL"):
+    for k in ("https_proxy", "NODE_EXTRA_CA_CERTS", "LC_ALL", "USER", "LOGNAME"):
         monkeypatch.setenv(k, "passa")
     real = who.subprocess.run
     monkeypatch.setattr(who.subprocess, "run", lambda cmd, **k: vistos.append((cmd[-1], k.get("env"))) or real(cmd, **k))
     monkeypatch.setattr(who.sys, "platform", "darwin")
     who.locked()
-    who.claude(str(casa / ".claude"), now=True)
+    monkeypatch.setattr(who, "cli", lambda: str(casa / ".local/bin/claude"))
+    folder = str(casa / ".claude")
+    assert who.claude(folder, now=True)["in"]
+    assert who.sign_out(folder) and (casa / "logouts").exists()
     store.machine.cache_clear()
     store.machine()
-    assert {quem for quem, _ in vistos} >= {"status", "ComputerName", str(casa / "Library/Keychains/login.keychain-db")}
+    assert {quem for quem, _ in vistos} >= {"status", "logout", "ComputerName", str(casa / "Library/Keychains/login.keychain-db")}
     for quem, env in vistos:
         assert env is not None and not set(chaves) & set(env), quem
-        if quem == "status":
+        if quem in ("status", "logout"):
             assert env["PATH"] and env["HOME"] and env["LC_ALL"] == "passa"
             assert not {"https_proxy", "NODE_EXTRA_CA_CERTS"}.intersection(env)
         else:

@@ -2,7 +2,7 @@
 
 See how much of each subscription is left, and change account in every Hermes profile with one click.
 
-- **Status bar:** the same percentage as the active account’s card, not an average. From 75% usage, the spare appears beside it.
+- **Status bar:** the same percentage as the active account’s card, not an average. The spare appears beside it when any limit reaches 75% usage.
 - **Hover:** every limit of the account in use, and when it renews.
 - **Click:** choose a machine, or all of them, and the account to use there. One click changes it, one click undoes it.
 - **Chat:** `/accounts` shows the limits, and `/accounts use 2` changes account.
@@ -17,7 +17,8 @@ Sign-in gets selected system and network settings, not the initiating profile’
 ## Before uninstalling
 
 1. On each machine, send `/accounts release` in a Hermes chat so Hermes can use reserved accounts again.
-2. If any remain reserved, retry before removing the plugin. Otherwise run `hermes plugins remove hermes-switchboard`.
+2. Check each subscription. If one fails to load or an account stays reserved, resolve the issue and retry.
+3. Only then run `hermes plugins remove hermes-switchboard`.
 
 Already removed it? Reinstall and enable it, run `/accounts release`, then remove it again.
 

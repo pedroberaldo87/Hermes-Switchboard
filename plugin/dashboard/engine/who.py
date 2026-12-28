@@ -37,6 +37,10 @@ def cli() -> str | None:
 def env(folder: str, *, network: bool = False) -> dict[str, str]:
     """For Claude Code to work on the login of this folder and no other. Its own default folder goes without the variable."""
     out = store.small_env(network=network, claude=True)
+    if os.name == "posix":
+        # Claude Code needs the local login identity to find its Keychain entry.
+        import pwd
+        out["USER"] = out["LOGNAME"] = pwd.getpwuid(os.getuid()).pw_name
     if folder != os.path.realpath(os.path.expanduser("~/.claude")):
         out["CLAUDE_CONFIG_DIR"] = folder
     return out

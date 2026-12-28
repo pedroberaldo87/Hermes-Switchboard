@@ -45,7 +45,9 @@ def command(provider: str) -> list[str]:
         if who.locked():
             raise Refused("keychain_locked")
         return [program, "auth", "login"]
-    return [sys.executable, "-m", "hermes_cli.main", "auth", "add", provider, "--type", "oauth", "--no-browser"]
+    # HERMES_HOME alone still lets the CLI follow a saved active_profile.
+    return [sys.executable, "-m", "hermes_cli.main", "--profile", "default",
+            "auth", "add", provider, "--type", "oauth", "--no-browser"]
 
 
 def start(provider: str, account: str = "") -> dict:
