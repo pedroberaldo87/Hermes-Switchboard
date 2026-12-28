@@ -1,0 +1,6 @@
+name: hermes-switchboard
+version: "0.1.0"
+requires_hermes: ">=1.0.8"
+description: See the limits of every AI subscription on the status bar, and change account in all Hermes profiles with one click.
+author: Pedro Beraldo
+license: MIT

@@ -1,0 +1,8 @@
+{
+  "name": "hermes-switchboard",
+  "label": "Accounts",
+  "description": "Subscription limits, and one click to change account in every profile.",
+  "version": "0.1.0",
+  "tab": { "hidden": true },
+  "api": "plugin_api.py"
+}

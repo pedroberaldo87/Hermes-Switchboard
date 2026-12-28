@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "dependencies": { "react": "^19", "react-dom": "^19", "@tanstack/react-query": "^5", "jsdom": "^26" } }
