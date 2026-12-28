@@ -173,9 +173,10 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
    hermes plugins install pedroberaldo87/hermes-switchboard/plugin --enable
    ```
 
-2. No Hermes Desktop, aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
+2. No Hermes Desktop, abra **Capabilities → Plugins** e ligue **Desktop** no Hermes Switchboard.
 3. Clique no item novo da barra.
 
+- **Não aparece na lista?** Aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
 - **Mais de uma máquina:** instale em cada Hermes que você quer ver.
 - **Desinstalar:** mande `/accounts release` num chat e depois rode `hermes plugins remove hermes-switchboard`.
 

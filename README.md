@@ -173,9 +173,10 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
    hermes plugins install pedroberaldo87/hermes-switchboard/plugin --enable
    ```
 
-2. In Hermes Desktop, press `⌘K` (`Ctrl K` on Windows and Linux) and run **Reload desktop plugins**.
+2. In Hermes Desktop, open **Capabilities → Plugins** and turn on **Desktop** for Hermes Switchboard.
 3. Click the new item on the status bar.
 
+- **Not on the list?** Press `⌘K` (`Ctrl K` on Windows and Linux) and run **Reload desktop plugins**.
 - **More than one machine:** install it on each Hermes you want to see.
 - **Uninstall:** send `/accounts release` in a chat, then run `hermes plugins remove hermes-switchboard`.
 
