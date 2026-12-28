@@ -39,7 +39,7 @@ export const WORDS = {
   en: {
     accounts: 'Accounts', used: 'Used', left: 'Left', refresh: 'Refresh', settings: 'Settings', back: 'Back',
     inUse: 'In use', signedOut: 'Signed out', locked: 'Keychain locked', lockedOn: l => `Keychain locked: ${l}. Change it in the Hermes app open on that Mac.`, add: 'Add account', addTo: p => `Add ${p} account`, details: 'Details',
-    spare: 'spare', account: n => `Account ${n}`, session: 'Session', week: 'Week', noAnswer: 'Accounts: no answer',
+    spare: 'spare', account: n => `Account ${n}`, session: 'Session', week: 'Week', primary: 'Primary limit', noAnswer: 'Accounts: no answer',
     noReading: 'No limit reading now.', reading: 'Reading the limits', hover: 'Click to change account.',
     some: (n, t) => `In ${n} of ${t} profiles`, only: p => `Signed in only in the ${p} profile`,
     cancel: 'Cancel', wait: 'One moment', retry: 'Try again', undo: 'Undo',
@@ -125,7 +125,7 @@ export const WORDS = {
   pt: {
     accounts: 'Contas', used: 'Usado', left: 'Falta', refresh: 'Atualizar', settings: 'Ajustes', back: 'Voltar',
     inUse: 'Em uso', signedOut: 'Deslogada', locked: 'Chaves trancadas', lockedOn: l => `Chaves trancadas: ${l}. Troque pelo app do Hermes aberto nesse Mac.`, add: 'Adicionar conta', addTo: p => `Adicionar conta ${p}`, details: 'Detalhes',
-    spare: 'reserva', account: n => `Conta ${n}`, session: 'Sessão', week: 'Semana', noAnswer: 'Contas: sem resposta',
+    spare: 'reserva', account: n => `Conta ${n}`, session: 'Sessão', week: 'Semana', primary: 'Limite principal', noAnswer: 'Contas: sem resposta',
     noReading: 'Sem leitura de limite agora.', reading: 'Lendo os limites', hover: 'Clique para trocar de conta.',
     some: (n, t) => `Em ${n} de ${t} perfis`, only: p => `Logada só no perfil ${p}`,
     cancel: 'Cancelar', wait: 'Aguarde', retry: 'Tentar de novo', undo: 'Desfazer',
@@ -212,7 +212,7 @@ export const WORDS = {
 
 /* ---------- choices, kept on this computer ---------- */
 
-const DEFAULTS = { show: 'used', hide: false, warn: true, byProfile: false, language: 'auto' }
+const DEFAULTS = { show: 'used', primary: 'session', hide: false, warn: true, byProfile: false, language: 'auto' }
 const $prefs = atom(DEFAULTS)
 let rest = null
 let storage = null
@@ -279,9 +279,11 @@ export function when(seconds, view, now = Date.now()) {
 }
 
 /** "Current week" is the week; "Fable week" is Fable. An unknown name stays as it came. */
+const isSession = label => /session|5.?h/i.test(label)
+const isWeek = label => /^(current week|weekly|week|7.?d.*)$/i.test(label)
 export function windowName(label, w) {
-  if (/session|5.?h/i.test(label)) return w.session
-  if (/^(current week|weekly|week|7.?d.*)$/i.test(label)) return w.week
+  if (isSession(label)) return w.session
+  if (isWeek(label)) return w.week
   const model = /^(.+?)\s+(week|weekly)$/i.exec(label)
   return model ? model[1] : label
 }
@@ -326,10 +328,12 @@ export function pace(x, view, short, now = Date.now()) {
   return end ? `${w.ends(when(end, view, now))}${short ? '' : ` ${w.renewsS(back)}`}` : w.lasts(back)
 }
 
-/** The number of a card, of the bar and of the hover: the week, so that cards compare, unless another window has already stopped the account. */
-export function headline(windows) {
+/** Display preference only. Warnings still follow the tightest limit. */
+export function headline(windows, primary = 'session') {
   const all = (windows || []).filter(x => measure(x) !== null)
-  return tightest(all.filter(x => measure(x) >= 100 && x.scope !== 'model')) || all.find(x => /^(current week|weekly|week|7.?d.*)$/i.test(x.label)) || tightest(all)
+  const session = all.find(x => x.scope !== 'model' && isSession(x.label))
+  const week = all.find(x => x.scope !== 'model' && isWeek(x.label))
+  return (primary === 'week' ? week || session : session || week) || tightest(all)
 }
 
 export function mask(text) {
@@ -692,7 +696,7 @@ function useSummary() {
       ? others(x.block, x.a).map(o => latest(o.id, (got.spares.find(s => s.id === o.id) || {}).limits))
         .filter(l => l && !l.signed_out && tightest(l.windows)).sort((m, n) => measure(tightest(m.windows)) - measure(tightest(n.windows)))[0]
       : null
-    return { block: x.block, a: limits && limits.signed_out ? { ...x.a, signed_in: false, locked: limits.locked } : x.a, waiting: r.isPending, limits, spare: spare ? headline(spare.windows) : null }
+    return { block: x.block, a: limits && limits.signed_out ? { ...x.a, signed_in: false, locked: limits.locked } : x.a, waiting: r.isPending, limits, spare: spare && spare.windows }
   })
   return { q, items: seen.filter(x => tightest(x.limits && x.limits.windows) || (ALWAYS.includes(x.block.id) && (x.waiting || !x.a.signed_in))) }
 }
@@ -813,9 +817,9 @@ function Bar() {
       ...items.map(({ block, a, limits, spare }) => jsxs('span', {
         className: 'tdc-set1',
         children: [
-          jsx(Chip, { name: block.name, x: a.signed_in ? headline(limits && limits.windows) : null, out: !a.signed_in, locked: a.locked, view }),
+          jsx(Chip, { name: block.name, x: a.signed_in ? headline(limits && limits.windows, view.primary) : null, out: !a.signed_in, locked: a.locked, view }),
           ...stuck.list.filter(s => s.block.id === block.id).map(s => jsx(Out, { s, view }, s.account)),
-          spare && jsx(Chip, { name: view.w.spare, x: spare, spare: true, view })
+          spare && jsx(Chip, { name: view.w.spare, x: headline(spare, view.primary), spare: true, view })
         ]
       }, block.id)),
       ...alone.map(s => jsx(Out, { s, view, named: true }, `${s.block.id} ${s.account}`))
@@ -859,7 +863,7 @@ function Summary() {
       }, `out ${s.block.id} ${s.account}`)),
       ...items.map(({ block, a, limits }) => {
         const all = (limits && limits.windows) || []
-        const x = headline(all)
+        const x = headline(all, view.primary)
         return jsxs('section', {
           className: x ? tone(measure(x)) : '',
           children: [
@@ -1026,8 +1030,8 @@ function Card({ group, card, targets, got, many, all, halted, busy, view, onUse,
   const lack = spots.filter(p => !p.go && !p.full && !shut.includes(p) && canJoin(group, p.g))
   const on = spots.some(p => p.used)
   const mine = halted.filter(s => card.places.some(p => p.a === s.a && p.g === s.g))
-  const head = headline(windows)
-  const over = head && measure(head) >= 100
+  const head = headline(windows, view.primary)
+  const over = windows.some(x => x.scope !== 'model' && measure(x) >= 100)
   const saves = halted.length > 0 && !mine.length && !!head && !over && (halted.every(s => !s.go) || halted.some(s => card.places.some(p => p.a === s.go)))
   const users = got.filter(g => spot(card, g).used)
   const single = spots.length === 1 ? spots[0] : null
@@ -1071,7 +1075,7 @@ function Card({ group, card, targets, got, many, all, halted, busy, view, onUse,
           jsx('small', { className: 'tdc-cut', title: note, children: note })
         ]
       }),
-      jsxs('div', { className: 'tdc-l tdc-base', title: head ? pace(head, view) : undefined, children: [value, !out && back && jsx('small', { className: 'tdc-n tdc-cut', children: over ? w.backOn(back) : w.renews(back) })] }),
+      jsxs('div', { className: 'tdc-l tdc-base', title: head ? pace(head, view) : undefined, children: [value, !out && back && jsx('small', { className: 'tdc-n tdc-cut', children: measure(head) >= 100 ? w.backOn(back) : w.renews(back) })] }),
       head && !out ? jsx(Rail, { x: head, view }) : jsx('div', { className: 'tdc-rail' }),
       jsxs('div', {
         className: 'tdc-l tdc-low',
@@ -1444,6 +1448,15 @@ function Settings({ view, onBack }) {
   return jsxs(Page, {
     title: w.settings, w, onBack,
     children: [
+      jsxs('div', {
+        className: 'tdc-set',
+        children: [jsx('span', { children: w.primary }), jsx('div', {
+          className: 'tdc-modes', role: 'group', 'aria-label': w.primary,
+          children: ['session', 'week'].map(primary => jsx('button', {
+            type: 'button', 'aria-pressed': view.primary === primary, onClick: () => choose({ primary }), children: w[primary]
+          }, primary))
+        })]
+      }, 'primary'),
       row(w.warn, w.warnWhy, jsx(Switch, { 'aria-label': w.warn, checked: view.warn, onCheckedChange: warn => choose({ warn }) })),
       row(w.byProfile, w.byProfileWhy, jsx(Switch, { 'aria-label': w.byProfile, checked: view.byProfile, onCheckedChange: byProfile => choose({ byProfile }) })),
       row(w.hide, w.hideWhy, jsx(Switch, { 'aria-label': w.hide, checked: view.hide, onCheckedChange: hide => choose({ hide }) })),

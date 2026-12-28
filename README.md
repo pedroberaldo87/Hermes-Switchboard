@@ -227,6 +227,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 
 | Setting | Default | What it does |
 |:---|:---|:---|
+| Primary limit | Session | Choose **Week** in Settings to change the card, status bar and hover. If only one limit is available, it always appears. |
 | Used or Left | Used | Which side of the percentage you see |
 | Automatic change | Off | For each subscription, with two or more accounts |
 | Change at | 95% used | From 50% to 100%, one by one or typed |

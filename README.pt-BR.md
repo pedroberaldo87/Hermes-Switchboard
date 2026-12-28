@@ -227,6 +227,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 
 | Ajuste | Padrão | O que faz |
 |:---|:---|:---|
+| Limite principal | Sessão | Escolha **Semana** nos Ajustes para mudar o cartão, a barra e o resumo ao passar o mouse. Se houver só um limite, ele sempre aparece. |
 | Usado ou Falta | Usado | Qual lado da porcentagem você vê |
 | Troca automática | Desligada | Para cada assinatura com duas ou mais contas |
 | Trocar com | 95% de uso | De 50% a 100%, de um em um ou digitado |

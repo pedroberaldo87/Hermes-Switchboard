@@ -225,7 +225,7 @@ test('detalhes: renomear, descansar até renovar e tirar do descanso', async () 
 })
 
 test('aviso perto do limite: uma vez por nível, com botão que troca', async () => {
-  const leituras = { ...LEITURAS, p: [{ label: 'Current week', used: 91, resets: daqui(84) }] }
+  const leituras = { ...LEITURAS, p: [{ label: 'Current session', used: 8, resets: daqui(3) }, { label: 'Current week', used: 91, resets: daqui(84) }] }
   const guardado = { prefs: PT }
   let m = await monta(base(), { leituras, guardado })
   assert.equal(sdk.avisos.length, 1)
@@ -361,9 +361,14 @@ test('ritmo, prazos, nomes e textos iguais nos dois idiomas', () => {
   assert.match(tela.pace(x(100, 84), v, false, agora), /^Esgotou/)
   assert.match(tela.pace(x(0, 84), v, false, agora), /^Sem uso/)
   assert.match(tela.pace(x(9, 167), v, false, agora), /^Renova/)  // cedo demais para falar em ritmo
-  // O número do cartão é o da semana, a não ser que outro limite já tenha parado a conta. Fable esgotado só para o Fable.
+  // A escolha do limite principal não muda quando o outro esgota.
   const j = (s, w, f) => [{ label: 'Current session', used: s }, { label: 'Current week', used: w }, { label: 'Fable week', used: f, scope: 'model' }]
-  assert.deepEqual([j(80, 50, 9), j(100, 50, 9), j(10, 50, 100), []].map(l => (tela.headline(l) || {}).label), ['Current week', 'Current session', 'Current week', undefined])
+  assert.deepEqual([j(80, 50, 9), j(100, 50, 9), j(10, 50, 100), []].map(l => (tela.headline(l) || {}).label), ['Current session', 'Current session', 'Current session', undefined])
+  assert.equal(tela.headline(j(10, 100, 0)).used, 10)
+  assert.equal(tela.headline(j(100, 27, 0), 'week').used, 27)
+  assert.equal(tela.headline(j(null, 40, 5)).used, 40)
+  assert.equal(tela.headline(j(12, null, 50), 'week').used, 12)
+  assert.equal(tela.headline([{ label: 'Weekly', used: 85 }, { label: '5h limit', used: 4 }]).used, 4)
   assert.deepEqual(tela.shortNames(['mac-studio', 'MacBook Sala', 'Mac-Mini', 'PC-77', 'Mac', 'Escritório']), ['Studio', 'Sala', 'Mini', 'PC-77', 'Mac', 'Escritório'])
   assert.deepEqual(tela.shortNames(['MacBook Pro', 'Mac-Pro']), ['MacBook Pro', 'Mac-Pro'])
   assert.equal(tela.elapsed(x(1, 84), agora), 50)
@@ -380,12 +385,25 @@ test('conta deslogada, dita pela leitura do limite, aparece como deslogada', asy
   await m.fecha()
 })
 
-test('barra e mouse em cima mostram o número do cartão em uso, não a sessão', async () => {
-  const p = [{ label: 'Current session', used: 9, resets: daqui(3) }, { label: 'Current week', used: 2, resets: daqui(84) }]
-  const m = await monta(base(), { leituras: { ...LEITURAS, p }, guardado: { prefs: { ...PT, show: 'left' } } })
-  assert.ok(em('nav').startsWith('Claude 98%'), em('nav'))
-  assert.equal(document.querySelector('aside section .tdc-n').textContent, '98%')
-  assert.ok(em('aside').includes('91%') && cartao('pessoal@falso.test').textContent.includes('98%'))
+test('sessão por padrão; barra, cartão e hover seguem o ajuste mesmo ao reabrir', async () => {
+  const p = [{ label: 'Current week', used: 2, resets: daqui(84) }, { label: 'Current session', used: 9, resets: daqui(3) }]
+  const opts = { leituras: { ...LEITURAS, p }, guardado: { prefs: { ...PT, show: 'left' } } }
+  const confere = (principal, outro) => {
+    assert.ok(em('nav').startsWith(`Claude ${principal}`), em('nav'))
+    assert.equal(document.querySelector('aside section .tdc-n').textContent, principal)
+    const card = cartao('pessoal@falso.test')
+    assert.equal(card.querySelector('.tdc-big').textContent, principal)
+    assert.ok(em('aside').includes(outro) && card.textContent.includes(outro))
+  }
+  let m = await monta(base(), opts)
+  confere('91%', '98%')
+  await clica('Ajustes'); await clica('Semana'); await clica('Voltar')
+  confere('98%', '91%')
+  await m.fecha()
+  m = await monta(base(), opts)
+  confere('98%', '91%')
+  await clica('Ajustes'); await clica('Sessão'); await clica('Voltar')
+  confere('91%', '98%')
   await m.fecha()
 })
 

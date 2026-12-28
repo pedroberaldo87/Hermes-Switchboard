@@ -3,6 +3,7 @@
 See how much of each subscription is left, and change account in every Hermes profile with one click.
 
 - **Status bar:** the same percentage as the active account’s card, not an average. The spare appears beside it when any limit reaches 75% usage.
+- **Settings → Primary limit:** show the session by default or choose Week. If only one limit is available, Switchboard shows it. Alerts and automatic changes still consider both limits.
 - **Hover:** every limit of the account in use, and when it renews.
 - **Click:** choose a machine, or all of them, and the account to use there. One click changes it, one click undoes it.
 - **Chat:** `/accounts` shows the limits, and `/accounts use 2` changes account.
