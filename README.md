@@ -117,7 +117,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 
 | Feature | What you get |
 |:---|:---|
-| **Status bar** | A card that fills up for each subscription in use. From 75% on, the spare account shows beside it |
+| **Status bar** | The same percentage as the active account’s card, not an average. From 75% usage, the spare appears beside it |
 | **Hover** | Every limit of the account in use, and when it renews |
 | **Panel** | Choose a machine on top and an account below. Every card shows its limits and which machines use it |
 | **All machines** | Change account everywhere at once. It says where a sign-in is still missing |
@@ -178,7 +178,9 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 
 - **Not on the list?** Press `⌘K` (`Ctrl K` on Windows and Linux) and run **Reload desktop plugins**.
 - **More than one machine:** install it on each Hermes you want to see.
-- **Uninstall:** send `/accounts release` in a chat, then run `hermes plugins remove hermes-switchboard`.
+- **Before uninstalling on each machine**, send `/accounts release` in a Hermes chat to free reserved accounts.
+  - If any account stays reserved, retry before removing the plugin.
+  - Then run `hermes plugins remove hermes-switchboard`.
 
 <details>
 <summary><b>Why <code>/accounts release</code> comes first</b></summary>
@@ -227,7 +229,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 |:---|:---|:---|
 | Used or Left | Used | Which side of the percentage you see |
 | Automatic change | Off | For each subscription, with two or more accounts |
-| Change when it reaches | 95% | From 50% to 100% |
+| Change at | 95% used | From 50% to 100%, one by one or typed |
 | Next account | Renews first | Or the order you choose |
 | When an earlier one renews | Stay | Or go back to it |
 | Accounts it can use | All | Clear the ones to keep out |
@@ -260,7 +262,9 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 <summary><b>What it runs and reads</b></summary>
 
 - **`claude auth status`:** to know whose login each folder holds.
-- **What Claude Code and the Mac commands receive:** a short list of environment variables, with no API key or token from Hermes.
+- **What sign-in receives:** only selected system and network settings, not the initiating profile’s full environment.
+  - `hermes auth add` uses the default Hermes folder and the running installation’s Python libraries.
+  - Claude Code uses the selected login folder. The two macOS utilities receive an empty environment.
 - **On a Mac:** `scutil --get ComputerName`, for the name of the machine.
   - And `security show-keychain-info`, which only says whether the Keychain is locked.
 - **Only when you sign in:** `claude auth login` for Claude, or `hermes auth add <provider>` for the others.

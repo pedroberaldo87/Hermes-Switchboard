@@ -45,8 +45,8 @@ export const WORDS = {
     cancel: 'Cancel', wait: 'One moment', retry: 'Try again', undo: 'Undo',
     auto: 'Change by itself at the limit', autoOn: 'At the limit, Hermes moves to the next account.',
     autoOff: 'At the limit, Hermes stops and waits for you.',
-    chg: 'Automatic change', chgOf: p => `Automatic change, ${p}`, chgOn: n => `Automatic at ${n}%`, chgSome: (n, t) => `Automatic on ${n} of ${t}`, chgOff: 'Off',
-    chgAt: 'Change when it reaches', chgLess: 'Less', chgMore: 'More', chgNext: 'Next account', chgSoon: 'Renews first', chgMine: 'My order',
+    chg: 'Automatic change', chgOf: p => `Automatic change, ${p}`, chgOn: n => `Automatic at ${n}% used`, chgSome: (n, t) => `Automatic on ${n} of ${t}`, chgOff: 'Off',
+    chgAt: 'Change at', chgUse: '% used', chgLess: 'Less', chgMore: 'More', chgNext: 'Next account', chgSoon: 'Renews first', chgMine: 'My order',
     chgBack: 'When an earlier one renews', chgStay: 'Stay', chgReturn: 'Go back', chgWho: 'Accounts it can use',
     chgUp: n => `Move ${n} up`, chgNow: 'in use', chgSaved: 'Automatic change saved.', chgMixed: 'The machines are set differently. Saving makes them equal.',
     chgOld: l => `Update the plugin to use this on: ${l}.`,
@@ -131,8 +131,8 @@ export const WORDS = {
     cancel: 'Cancelar', wait: 'Aguarde', retry: 'Tentar de novo', undo: 'Desfazer',
     auto: 'Trocar sozinho no limite', autoOn: 'No limite, o Hermes passa para a próxima conta.',
     autoOff: 'No limite, o Hermes para e espera você.',
-    chg: 'Troca automática', chgOf: p => `Troca automática, ${p}`, chgOn: n => `Automática em ${n}%`, chgSome: (n, t) => `Automática em ${n} de ${t} máquinas`, chgOff: 'Desligada',
-    chgAt: 'Trocar quando chegar a', chgLess: 'Menos', chgMore: 'Mais', chgNext: 'Próxima conta', chgSoon: 'Renova antes', chgMine: 'Minha ordem',
+    chg: 'Troca automática', chgOf: p => `Troca automática, ${p}`, chgOn: n => `Automática em ${n}% de uso`, chgSome: (n, t) => `Automática em ${n} de ${t} máquinas`, chgOff: 'Desligada',
+    chgAt: 'Trocar com', chgUse: '% de uso', chgLess: 'Menos', chgMore: 'Mais', chgNext: 'Próxima conta', chgSoon: 'Renova antes', chgMine: 'Minha ordem',
     chgBack: 'Quando uma conta da frente renovar', chgStay: 'Ficar', chgReturn: 'Voltar', chgWho: 'Contas que ela pode usar',
     chgUp: n => `Subir ${n}`, chgNow: 'em uso', chgSaved: 'Troca automática salva.', chgMixed: 'As máquinas estão diferentes. Salvar iguala todas.',
     chgOld: l => `Atualize o plugin para usar isto em: ${l}.`,
@@ -291,7 +291,7 @@ const measure = x => (typeof x.used === 'number' ? Math.max(0, Math.min(100, x.u
 export const shown = (used, show) => (show === 'left' ? 100 - Math.round(used) : Math.round(used))
 const tone = used => (used === null ? '' : used >= STOP ? ' tdc-stop' : used >= WARN ? ' tdc-warn' : '')
 
-/** The window closest to its end: it is the one that stops the work, so it goes first and to the bar. */
+/** The window closest to its end: it is the one that stops the work, so the warnings follow it. */
 export function tightest(windows) {
   return (windows || []).filter(x => measure(x) !== null).sort((a, b) => measure(b) - measure(a))[0] || null
 }
@@ -326,7 +326,7 @@ export function pace(x, view, short, now = Date.now()) {
   return end ? `${w.ends(when(end, view, now))}${short ? '' : ` ${w.renewsS(back)}`}` : w.lasts(back)
 }
 
-/** The number of a card: the week, so that cards compare, unless another window has already stopped the account. */
+/** The number of a card, of the bar and of the hover: the week, so that cards compare, unless another window has already stopped the account. */
 export function headline(windows) {
   const all = (windows || []).filter(x => measure(x) !== null)
   return tightest(all.filter(x => measure(x) >= 100 && x.scope !== 'model')) || all.find(x => /^(current week|weekly|week|7.?d.*)$/i.test(x.label)) || tightest(all)
@@ -526,7 +526,8 @@ const CSS = `
 .tdc-pop .tdc-chg[aria-pressed=true]{background:var(--tdc-f2);color:var(--tdc-ink);font-weight:600}
 .tdc-auto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}
 .tdc-auto .tdc-set{padding:0;min-height:40px}.tdc-auto h4{margin:0;font-size:12px;font-weight:500;color:var(--tdc-soft);height:40px;display:flex;align-items:center}
-.tdc-step{display:flex;align-items:center;gap:2px}.tdc-step b{min-width:44px;text-align:center;font-size:15px}
+.tdc-step{display:flex;align-items:center;gap:2px}.tdc-pct{display:flex;align-items:center;white-space:pre;height:26px;padding:0 7px;border-radius:6px;background:var(--tdc-f3);color:var(--tdc-ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.tdc-pct:focus-within{box-shadow:inset 0 0 0 1px var(--tdc-ink)}.tdc-pop .tdc-pct input{width:3ch;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:right;outline:none}
 .tdc-pick{display:grid;gap:6px;padding:4px 0 8px}.tdc-pick .tdc-modes{margin:0;width:fit-content}
 .tdc-who1{display:flex;align-items:center;gap:8px;height:34px}
 .tdc-who1 label{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
@@ -689,9 +690,9 @@ function useSummary() {
     const limits = latest(x.a.id, got.limits)
     const spare = near(limits)
       ? others(x.block, x.a).map(o => latest(o.id, (got.spares.find(s => s.id === o.id) || {}).limits))
-        .map(l => (l && !l.signed_out ? tightest(l.windows) : null)).filter(Boolean).sort((m, n) => measure(m) - measure(n))[0]
+        .filter(l => l && !l.signed_out && tightest(l.windows)).sort((m, n) => measure(tightest(m.windows)) - measure(tightest(n.windows)))[0]
       : null
-    return { block: x.block, a: limits && limits.signed_out ? { ...x.a, signed_in: false, locked: limits.locked } : x.a, waiting: r.isPending, limits, spare: spare || null }
+    return { block: x.block, a: limits && limits.signed_out ? { ...x.a, signed_in: false, locked: limits.locked } : x.a, waiting: r.isPending, limits, spare: spare ? headline(spare.windows) : null }
   })
   return { q, items: seen.filter(x => tightest(x.limits && x.limits.windows) || (ALWAYS.includes(x.block.id) && (x.waiting || !x.a.signed_in))) }
 }
@@ -812,7 +813,7 @@ function Bar() {
       ...items.map(({ block, a, limits, spare }) => jsxs('span', {
         className: 'tdc-set1',
         children: [
-          jsx(Chip, { name: block.name, x: a.signed_in ? tightest(limits && limits.windows) : null, out: !a.signed_in, locked: a.locked, view }),
+          jsx(Chip, { name: block.name, x: a.signed_in ? headline(limits && limits.windows) : null, out: !a.signed_in, locked: a.locked, view }),
           ...stuck.list.filter(s => s.block.id === block.id).map(s => jsx(Out, { s, view }, s.account)),
           spare && jsx(Chip, { name: view.w.spare, x: spare, spare: true, view })
         ]
@@ -858,7 +859,7 @@ function Summary() {
       }, `out ${s.block.id} ${s.account}`)),
       ...items.map(({ block, a, limits }) => {
         const all = (limits && limits.windows) || []
-        const x = tightest(all)
+        const x = headline(all)
         return jsxs('section', {
           className: x ? tone(measure(x)) : '',
           children: [
@@ -1091,6 +1092,28 @@ function Card({ group, card, targets, got, many, all, halted, busy, view, onUse,
 /** Which machines can change by themselves on this subscription, and what each one is set to. */
 const changing = (group, targets) => group.blocks.filter(x => targets.includes(x.g) && x.block.change)
 
+/** The percentage, also typed. What is being typed counts once it is from 50 to 100; leaving the field settles the rest. */
+function Percent({ label, unit, value, onChange }) {
+  const [text, setText] = useState(null)
+  const settle = () => {
+    if (text) onChange(Math.max(50, Math.min(100, +text)))
+    setText(null)
+  }
+  return jsxs('span', {
+    className: 'tdc-pct',
+    children: [jsx('input', {
+      'aria-label': `${label} (${unit})`, inputMode: 'numeric', autoComplete: 'off', maxLength: 3, value: text ?? value,
+      onFocus: e => e.target.select(), onBlur: settle,
+      onKeyDown: e => { typing(e); if (e.key === 'Enter') settle() },
+      onChange: e => {
+        const typed = e.target.value.replace(/\D/g, '')
+        setText(typed)
+        if (+typed >= 50 && +typed <= 100) onChange(+typed)
+      }
+    }), unit]
+  })
+}
+
 /** When it changes by itself, to which account, and whether it goes back. The same for every machine chosen. */
 function Change({ group, targets, view, onBack, onDone }) {
   const { w } = view
@@ -1148,9 +1171,9 @@ function Change({ group, targets, view, onBack, onDone }) {
                 children: [jsx('span', { children: w.chgAt }), jsxs('div', {
                   className: 'tdc-step',
                   children: [
-                    jsx(Icon, { label: w.chgLess, disabled: s.limit <= 50, onClick: () => put({ limit: Math.max(50, s.limit - 5) }), children: MINUS }),
-                    jsx('b', { className: 'tdc-n', children: `${s.limit}%` }),
-                    jsx(Icon, { label: w.chgMore, disabled: s.limit >= 100, onClick: () => put({ limit: Math.min(100, s.limit + 5) }), children: PLUS })
+                    jsx(Icon, { label: w.chgLess, disabled: s.limit <= 50, onClick: () => put({ limit: Math.max(50, s.limit - 1) }), children: MINUS }),
+                    jsx(Percent, { label: w.chgAt, unit: w.chgUse, value: s.limit, onChange: limit => put({ limit }) }),
+                    jsx(Icon, { label: w.chgMore, disabled: s.limit >= 100, onClick: () => put({ limit: Math.min(100, s.limit + 1) }), children: PLUS })
                   ]
                 })]
               }),

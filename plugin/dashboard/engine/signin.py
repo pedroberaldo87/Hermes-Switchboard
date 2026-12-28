@@ -153,7 +153,16 @@ def _hermes(s: dict) -> None:
     provider, home = s["provider"], store.root()
     before = {r.id for r in pool.rows(provider, home)}
     chosen = pool.in_use(provider, home)
-    ended = _wait(s, {**os.environ, "HERMES_HOME": str(home), "PYTHONUNBUFFERED": "1"}, stdin=subprocess.DEVNULL)
+    # The desktop bundle runs a standalone Python. Resolve its two import roots from
+    # loaded modules, never from the requesting profile's PYTHONPATH or working directory.
+    import fastapi
+    import hermes_constants
+    runtime = [os.path.dirname(hermes_constants.__file__), os.path.dirname(os.path.dirname(fastapi.__file__))]
+    if any(not os.path.isabs(p) or os.pathsep in p for p in runtime):
+        raise Refused("sign_in_failed")
+    env = {**store.small_env(network=True), "HERMES_HOME": str(home),
+           "PYTHONUNBUFFERED": "1", "PYTHONPATH": os.pathsep.join(runtime)}
+    ended = _wait(s, env, stdin=subprocess.DEVNULL, cwd=runtime[0])
     if s["cancelled"]:
         return
     new = [r for r in pool.rows(provider, home) if r.id not in before]
@@ -234,7 +243,7 @@ def _claude(s: dict) -> None:
     try:
         # The page opens where the user is, not on the machine that signs in.
         nothing = shutil.which("true")
-        ended = _wait(s, {**who.env(folder), **({"BROWSER": nothing} if nothing else {})}, folder if made else "",
+        ended = _wait(s, {**who.env(folder, network=True), **({"BROWSER": nothing} if nothing else {})}, folder if made else "",
                       stdin=subprocess.PIPE, cwd=store.data_dir())
         said = who.claude(folder, now=True) or who.claude(folder, now=True)
         unsure = said is None  # signed in or not, and as whom: Claude Code did not say

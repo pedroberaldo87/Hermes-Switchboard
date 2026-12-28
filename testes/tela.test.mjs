@@ -380,6 +380,15 @@ test('conta deslogada, dita pela leitura do limite, aparece como deslogada', asy
   await m.fecha()
 })
 
+test('barra e mouse em cima mostram o número do cartão em uso, não a sessão', async () => {
+  const p = [{ label: 'Current session', used: 9, resets: daqui(3) }, { label: 'Current week', used: 2, resets: daqui(84) }]
+  const m = await monta(base(), { leituras: { ...LEITURAS, p }, guardado: { prefs: { ...PT, show: 'left' } } })
+  assert.ok(em('nav').startsWith('Claude 98%'), em('nav'))
+  assert.equal(document.querySelector('aside section .tdc-n').textContent, '98%')
+  assert.ok(em('aside').includes('91%') && cartao('pessoal@falso.test').textContent.includes('98%'))
+  await m.fecha()
+})
+
 test('barra: a reserva só aparece a partir de 75%, com a leitura dela, e some quando não ajuda saber', async () => {
   const semana = used => [{ label: 'Current week', used, resets: daqui(84) }]
   const chips = () => [...document.querySelectorAll('nav .tdc-chip')].map(e => [e.textContent, e.className.replace(/tdc-|chip/g, '').trim(), e.style.getPropertyValue('--n')])
@@ -716,15 +725,22 @@ test('troca automática com três contas: percentual, ordem, volta e quem fica d
   const m = await monta(e, { responde: (c, corpo) => { const { provider, ...x } = corpo; e.providers[0].change = { ...MUDA, ...x }; return { ok: true } } })
   assert.equal(vivos('Troca automática, OpenAI: Desligada').length, 0)  // uma conta só não tem para onde ir
   await clica('Troca automática, Claude: Desligada')
-  assert.ok(em('main .tdc-page').includes('95%') && !vivos('Subir Trabalho').length)
+  const campo = () => document.querySelector('main .tdc-pct input')
+  const N = 'Trocar com (% de uso)'
+  assert.ok(em('main .tdc-pct') === '% de uso' && campo().value === '95' && !vivos('Subir Trabalho').length)
   await liga('Troca automática')
   await clica('Menos'); await clica('Menos'); await clica('Mais')
+  assert.equal(campo().value, '94')
+  for (const [digitado, fica] of [['30', '50'], ['100', '100'], ['', '100'], ['abc', '100'], ['99', '99']]) {
+    await act(async () => campo().focus()); await digita(N, digitado); await act(async () => campo().blur())
+    assert.equal(campo().value, fica, digitado)
+  }
   await clica('Minha ordem'); await clica('Subir Trabalho'); await marca('Casa'); await clica('Voltar', 1)
   assert.deepEqual(m.pedidos, [])  // nada vale antes de Salvar
   await clica('Salvar')
-  assert.deepEqual(m.pedidos, [['/auto', { provider: CLAUDE, on: true, limit: 90, back: true, order: ['t', 'p', 'c'], skip: ['c'] }]])
+  assert.deepEqual(m.pedidos, [['/auto', { provider: CLAUDE, on: true, limit: 99, back: true, order: ['t', 'p', 'c'], skip: ['c'] }]])
   assert.equal(rodape(), 'Troca automática salva.')
-  await clica('Troca automática, Claude: Automática em 90%')
+  await clica('Troca automática, Claude: Automática em 99% de uso')
   assert.ok(vivos('Subir pessoal@falso.test').length && !vivos('Subir Trabalho').length)
   await m.fecha()
 })

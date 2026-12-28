@@ -27,15 +27,22 @@ def root() -> Path:
     return Path(get_default_hermes_root())
 
 
-# All that another program gets from Hermes' environment: no key of another service, no token.
-PASSED = frozenset("""PATH HOME USER LOGNAME SHELL LANG LANGUAGE TERM TMPDIR TMP TEMP
-    HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY NODE_EXTRA_CA_CERTS SSL_CERT_FILE SSL_CERT_DIR DISABLE_AUTOUPDATER
-    SYSTEMROOT SYSTEMDRIVE WINDIR COMSPEC PATHEXT USERPROFILE USERNAME HOMEDRIVE HOMEPATH APPDATA LOCALAPPDATA
-    PROGRAMDATA PROGRAMFILES""".split())
+# Shared runtime settings only. Network settings belong to sign-in, not offline commands.
+PASSED = frozenset("PATH HOME LANG LC_ALL LC_CTYPE LC_MESSAGES TMPDIR".split())
+if sys.platform == "win32":
+    PASSED |= {"SYSTEMROOT", "WINDIR", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP"}
+PROXY = frozenset("HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY".split())
+NETWORK = PROXY | {k.lower() for k in PROXY} | {"SSL_CERT_FILE", "SSL_CERT_DIR"}
 
 
-def small_env() -> dict[str, str]:
-    return {k: v for k, v in os.environ.items() if k.upper() in PASSED or k.startswith("LC_")}
+def small_env(*, network: bool = False, claude: bool = False) -> dict[str, str]:
+    names = PASSED | NETWORK if network else PASSED
+    if claude and network:
+        names = names | {"NODE_EXTRA_CA_CERTS"}
+    out = {k: os.environ[k] for k in names if k in os.environ}
+    if claude:
+        out["DISABLE_AUTOUPDATER"] = "1"
+    return out
 
 
 @functools.lru_cache(maxsize=1)
@@ -43,7 +50,7 @@ def machine() -> str:
     """The name its owner knows this computer by: the one in macOS settings, or the network name elsewhere."""
     if sys.platform == "darwin":
         with contextlib.suppress(OSError, subprocess.SubprocessError):
-            ask = subprocess.run(["/usr/sbin/scutil", "--get", "ComputerName"], env=small_env(), capture_output=True, text=True,
+            ask = subprocess.run(["/usr/sbin/scutil", "--get", "ComputerName"], env={}, capture_output=True, text=True,
                                  timeout=3)
             name = ask.stdout.strip()
             if name:

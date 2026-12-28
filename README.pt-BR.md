@@ -117,7 +117,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 
 | Recurso | O que você ganha |
 |:---|:---|
-| **Barra** | Um cartão que enche para cada assinatura em uso. A partir de 75%, a conta de reserva aparece ao lado |
+| **Barra** | O mesmo percentual do cartão da conta em uso, sem média. A partir de 75% de uso, a reserva aparece ao lado |
 | **Mouse em cima** | Todos os limites da conta em uso e quando renovam |
 | **Painel** | Escolha a máquina em cima e a conta embaixo. Cada cartão mostra os limites e quais máquinas usam a conta |
 | **Todas as máquinas** | Troque de conta em tudo de uma vez. Ele diz onde ainda falta um login |
@@ -178,7 +178,9 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 
 - **Não aparece na lista?** Aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
 - **Mais de uma máquina:** instale em cada Hermes que você quer ver.
-- **Desinstalar:** mande `/accounts release` num chat e depois rode `hermes plugins remove hermes-switchboard`.
+- **Antes de desinstalar em cada máquina**, mande `/accounts release` num chat do Hermes para liberar as contas reservadas.
+  - Se alguma continuar reservada, tente de novo antes de remover o plugin.
+  - Depois rode `hermes plugins remove hermes-switchboard`.
 
 <details>
 <summary><b>Por que <code>/accounts release</code> vem antes</b></summary>
@@ -227,7 +229,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 |:---|:---|:---|
 | Usado ou Falta | Usado | Qual lado da porcentagem você vê |
 | Troca automática | Desligada | Para cada assinatura com duas ou mais contas |
-| Trocar quando chegar a | 95% | De 50% a 100% |
+| Trocar com | 95% de uso | De 50% a 100%, de um em um ou digitado |
 | Próxima conta | Renova antes | Ou a ordem que você escolher |
 | Quando uma conta da frente renovar | Ficar | Ou voltar para ela |
 | Contas que ela pode usar | Todas | Desmarque as que ficam de fora |
@@ -260,7 +262,9 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 <summary><b>O que ele roda e lê</b></summary>
 
 - **`claude auth status`:** para saber de quem é o login de cada pasta.
-- **O que o Claude Code e os comandos do Mac recebem:** uma lista curta de variáveis de ambiente, sem chave nem token do Hermes.
+- **O que o login recebe:** só as configurações de sistema e rede selecionadas, não o ambiente inteiro do perfil que iniciou o login.
+  - `hermes auth add` usa a pasta padrão do Hermes e as bibliotecas Python da instalação em uso.
+  - O Claude Code usa a pasta do login escolhido. Os dois utilitários do macOS recebem um ambiente vazio.
 - **No Mac:** `scutil --get ComputerName`, para o nome da máquina.
   - E `security show-keychain-info`, que só diz se as Chaves estão trancadas.
 - **Só quando você faz login:** `claude auth login` para o Claude, ou `hermes auth add <provedor>` para os outros.

@@ -161,6 +161,31 @@ def espera(api, fase, s=10):
     raise AssertionError(r)
 
 
+@pytest.mark.parametrize("provider", [CODEX, "xai-oauth", "minimax-oauth"])
+def test_login_hermes_isola_perfil(api, h, monkeypatch, provider):
+    signin = api.mod.signin
+    monkeypatch.setenv("HERMES_HOME", str(h / "profiles/beta"))
+    assert signin.store.root() == h
+    monkeypatch.setenv("https_proxy", "http://proxy.example:8080")
+    monkeypatch.setenv("NODE_EXTRA_CA_CERTS", "fixture")
+    for key in ("OPENAI_API_KEY", "TELEGRAM_BOT_TOKEN", "HERMES_PROFILE", "OTHER_SETTING", "LC_PRIVATE", "PYTHONPATH"):
+        monkeypatch.setenv(key, "fixture")
+    # A real child checks its own environment. Never copy the environment into a diagnostic.
+    probe = """
+import os, pathlib, sys
+bad = {'OPENAI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'HERMES_PROFILE', 'OTHER_SETTING', 'LC_PRIVATE'}
+clean = not bad.intersection(os.environ) and 'fixture' not in os.environ.values()
+assert os.environ.get('https_proxy') == 'http://proxy.example:8080'
+root = pathlib.Path(sys.argv[1])
+assert pathlib.Path(os.environ['HERMES_HOME']) == root and os.environ['PYTHONUNBUFFERED'] == '1'
+(root / 'clean').write_text(str(clean))
+"""
+    monkeypatch.setattr(signin, "command", lambda p: [sys.executable, "-c", probe, str(h)])
+    assert api.post("/sign-in", {"provider": provider})["ok"]
+    assert espera(api, "error")["message"] == "sign_in_failed"  # no new account
+    assert (h / "clean").read_text() == "True"
+
+
 def test_login_mostra_pagina_e_codigo_e_a_conta_nova_entra_descansando(api, h, monkeypatch):
     monkeypatch.setattr(api.mod.signin, "command", lambda p: [sys.executable, "-c", FALSO_LOGIN])
     assert api.post("/sign-in", {"provider": CODEX})["ok"]
@@ -459,7 +484,9 @@ def pastas_novas(h):
     return sorted((h / "cli-logins").glob("*/account-*"))
 
 
-def test_login_do_claude_pelo_pop_up_entra_sem_virar_a_conta_em_uso(api, casa, h, motor):  # noqa: F811
+def test_login_do_claude_pelo_pop_up_entra_sem_virar_a_conta_em_uso(api, casa, h, motor, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "fixture")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture")
     pool, store = motor
     antes = {n: ((home / "config.yaml").read_text(), le(home / "auth.json") if (home / "auth.json").exists() else None)
              for n, home in store.profiles()}
@@ -762,10 +789,14 @@ def test_nenhum_outro_programa_recebe_chave_de_outro_servico(api, casa, monkeypa
     who.claude(str(casa / ".claude"), now=True)
     store.machine.cache_clear()
     store.machine()
-    assert len(vistos) >= 3
+    assert {quem for quem, _ in vistos} >= {"status", "ComputerName", str(casa / "Library/Keychains/login.keychain-db")}
     for quem, env in vistos:
         assert env is not None and not set(chaves) & set(env), quem
-        assert env["PATH"] and env["HOME"] and all(env[k] == "passa" for k in ("https_proxy", "NODE_EXTRA_CA_CERTS", "LC_ALL"))
+        if quem == "status":
+            assert env["PATH"] and env["HOME"] and env["LC_ALL"] == "passa"
+            assert not {"https_proxy", "NODE_EXTRA_CA_CERTS"}.intersection(env)
+        else:
+            assert env == {}
 
 
 def test_pasta_de_login_interrompido_por_reinicio_sai_no_proximo_login(api, casa, h):
