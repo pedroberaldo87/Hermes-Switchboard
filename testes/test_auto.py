@@ -168,7 +168,8 @@ def test_escolha_do_usuario_nao_e_desfeita(api, quatro):
 def test_sem_leitura_nao_troca_nem_e_escolhida(quatro):
     quatro.liga()
     quatro.uso["ana"] = None
-    quatro.passo()
+    with pytest.raises(Exception, match="no_reading"):  # dito ao vigia, que avisa se persistir
+        quatro.passo()
     assert quatro.em_uso() == "ana"
     quatro.uso["ana"], quatro.uso["leo"] = (95, 5), None
     quatro.passo()
@@ -191,6 +192,58 @@ def test_descanso_dado_pelo_usuario_e_respeitado(api, quatro):
     quatro.uso["ana"] = (95, 5)
     quatro.passo()
     assert quatro.em_uso() == "dora"
+    quatro.uso["dora"] = (95, 5)
+    quatro.passo()  # a troca anterior não apagou o descanso de leo
+    assert quatro.em_uso() == "bia"
+    quatro.liga()  # nem mexer nos ajustes
+    quatro.uso["bia"] = (95, 5)
+    quatro.passo()
+    assert quatro.em_uso() == "bia"
+    assert api.post("/rest", {"provider": CODEX, "account": "row:id-leo", "until": None})["ok"]
+    quatro.passo()
+    assert quatro.em_uso() == "leo"
+
+
+def test_descanso_dado_antes_de_ligar_continua_valendo(api, quatro):
+    assert api.post("/rest", {"provider": CODEX, "account": "row:id-leo", "until": time.time() + DIA})["ok"]
+    quatro.liga()
+    quatro.uso["ana"] = (95, 5)
+    quatro.passo()
+    assert quatro.em_uso() == "dora"
+
+
+def test_descanso_sobrevive_a_troca_manual_antes_de_ligar(api, quatro):
+    assert api.post("/rest", {"provider": CODEX, "account": "row:id-leo", "until": time.time() + DIA})["ok"]
+    assert api.post("/use", {"provider": CODEX, "account": "row:id-bia"})["ok"]
+    quatro.liga()
+    quatro.uso["bia"] = (95, 5)
+    quatro.passo()
+    assert quatro.em_uso() == "dora"
+    assert api.post("/use", {"provider": CODEX, "account": "row:id-leo"})["ok"]  # escolher a conta acaba com o descanso
+    assert api.mod.auto._past(CODEX)["rests"] == {}
+
+
+def test_descanso_sobrevive_a_troca_manual_com_varias_contas_livres(api, quatro):
+    quatro.liga()
+    for x in ("leo", "dora"):  # acordadas: com mais de uma livre, a troca manual não descansa as outras
+        assert api.post("/rest", {"provider": CODEX, "account": f"row:id-{x}", "until": None})["ok"]
+    assert api.post("/rest", {"provider": CODEX, "account": "row:id-leo", "until": time.time() + DIA})["ok"]
+    assert api.post("/use", {"provider": CODEX, "account": "row:id-bia", "auto": True})["ok"]
+    contas = {a["name"]: a["rests_until"] for a in api.mod.accounts.block(CODEX)["accounts"]}
+    assert contas["leo"] and not contas["dora"]  # nem o rodízio do próprio Hermes a usa antes da hora
+    quatro.passo()  # a escolha dele vale até este olhar
+    quatro.uso["bia"] = (95, 5)
+    quatro.passo()
+    assert quatro.em_uso() == "dora"
+
+
+def test_ligar_o_rodizio_do_hermes_libera_todas(api, quatro):
+    for x in ("leo", "dora"):
+        assert api.post("/rest", {"provider": CODEX, "account": f"row:id-{x}", "until": time.time() + DIA})["ok"]
+    assert not api.mod.accounts.block(CODEX)["auto"]
+    assert api.post("/use", {"provider": CODEX, "account": "row:id-ana", "auto": True})["ok"]
+    b = api.mod.accounts.block(CODEX)
+    assert b["auto"] and not any(a["rests_until"] for a in b["accounts"])
 
 
 def test_o_usuario_foi_mais_rapido(api, quatro, monkeypatch):

@@ -96,13 +96,9 @@ def _set(home: Path, value: str | None) -> None:
 
 def _has_token(home: Path) -> bool:
     """A long-lived Claude token of the profile's own wins over the setting, though not over a row. Only if there is one."""
-    from agent.secret_scope import build_profile_secret_scope, get_secret, reset_secret_scope, set_secret_scope
-    with store.scope(home):
-        token = set_secret_scope(build_profile_secret_scope(home), profile_home=str(home))
-        try:
-            return bool(get_secret("CLAUDE_CODE_OAUTH_TOKEN"))
-        finally:
-            reset_secret_scope(token)
+    from agent.secret_scope import get_secret
+    with store.signed(home):
+        return bool(get_secret("CLAUDE_CODE_OAUTH_TOKEN"))
 
 
 def _known_file() -> Path:

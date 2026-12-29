@@ -444,7 +444,8 @@ def test_as_mesmas_rotas_pela_porta_de_outra_maquina(api, duas, leitura):  # noq
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     portas = {}
-    m.register(SimpleNamespace(register_rpc=portas.__setitem__, register_command=lambda *a, **k: None, on_unload=lambda f: f()))
+    m.register(SimpleNamespace(register_rpc=portas.__setitem__, register_command=lambda *a, **k: None,
+                               register_middleware=lambda *a: None, register_hook=lambda *a: None, on_unload=lambda f: f()))
 
     def pede(path, body=None):
         r = portas["call"]({"path": path, "body": body}, session_id=None)

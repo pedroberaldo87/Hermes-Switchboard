@@ -32,19 +32,20 @@ def _ask(provider: str, key: str) -> dict:
 
     from . import accounts
     if key == "own" and provider in accounts.OWN_STATUS:  # one login per install, kept by that provider's own plugin
-        with store.scope(store.root()):
+        with store.signed(store.root()):
             return _shape(fetch_account_usage(provider))
     pools = pool.owners(provider)
     if key.startswith("dir:") and (at := pool.folders(pools).get(key)):
         if not os.path.isdir(at[0]):  # Claude Code would create it just by being asked
             return {"windows": [], "plan": "", "reason": "signed out", "signed_out": True}
         from . import who
-        got = _shape(fetch_account_usage(provider, api_key=pool.DIR_PREFIX + at[0]))
+        with store.signed(store.root()):
+            got = _shape(fetch_account_usage(provider, api_key=pool.DIR_PREFIX + at[0]))
         return {**got, "locked": got["signed_out"] and who.locked()}
     for _, home, found in pools:
         for row in found:
             if pool.account_key(row) == key:
-                with store.scope(home):
+                with store.signed(home):
                     return _shape(fetch_account_usage(provider, api_key=row.runtime_api_key, base_url=row.runtime_base_url,
                                                       read_only=True, identity_id=row.id), (provider, key))
     raise store.Refused("account_gone")

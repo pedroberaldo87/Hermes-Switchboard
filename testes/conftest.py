@@ -187,6 +187,8 @@ def modo(p):
 TODAS_NO_LIMITE = "com todas as contas no limite o Hermes não escolhe nenhuma; a tela mostra a primeira que volta"
 SO_MORTA = "perfil só com conta deslogada: a tela a mostra como a dele, e por isso o descanso dela é recusado; nada muda sozinho"
 ACEITOS = {
+    "test_17_login_novo_entra_descansando_e_nao_troca_a_em_uso":
+        "o ataque passa a conta nova por variável de ambiente, e desde a 0.1.2 o login não herda o ambiente",
     "test_208_live_com_token_no_perfil_promete_o_que_nao_cumpre":
         "corrigido: com token em um perfil a tela já não promete; o teste começa exigindo a promessa antiga. A prova do"
         " comportamento está em test_auditoria_209.py, e a do aviso em test_conversa_aberta.py",
@@ -236,6 +238,12 @@ PELA_FILA = {
     "test_um_diario_estragado_e_a_copia_desfaz_a_troca[_journal]",
     "test_um_diario_estragado_e_a_copia_desfaz_a_troca[_journal_copy]",
 }
+
+
+@pytest.fixture(autouse=True)
+def motor_novo_a_cada_teste():
+    """As cópias do plugin dividem o motor no processo; entre um teste e outro ele não pode sobrar."""
+    sys.modules.pop("hermes_switchboard_plugin_api", None)
 
 
 @pytest.fixture(autouse=True)

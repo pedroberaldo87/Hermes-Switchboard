@@ -122,6 +122,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 | **Painel** | Escolha a máquina em cima e a conta embaixo. Cada cartão mostra os limites e quais máquinas usam a conta |
 | **Todas as máquinas** | Troque de conta em tudo de uma vez. Ele diz onde ainda falta um login |
 | **Troca automática** | Para cada assinatura: em qual porcentagem, para qual conta e se volta depois |
+| **A conversa continua** | Com a troca automática ligada, a mensagem que o Claude recusa por limite esgotado vai de novo pela próxima conta, com o mesmo modelo e histórico |
 | **Previsão** | Se o limite dura até renovar, ou quando acaba |
 | **Avisos** | Um aviso em 75% e outro em 90%, com botão para trocar |
 | **Descanso** | Deixe uma conta fora de uso até o limite dela renovar |
@@ -153,6 +154,7 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 - **Testes automáticos:** o servidor e a tela, no macOS, com contas falsas.
   - Trocar, desfazer depois de uma falha e se recuperar depois de uma queda.
   - Duas trocas ao mesmo tempo.
+  - O limite que acaba no meio da conversa, com o agente do próprio Hermes e respostas do Claude simuladas.
 - **Contas reais:** a leitura de contas e limites rodou em três Macs.
 - **Ainda não rodou:**
   - Uma troca entre duas contas reais, manual ou automática.
@@ -178,6 +180,8 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 
 - **Não aparece na lista?** Aperte `⌘K` (`Ctrl K` no Windows e no Linux) e rode **Reload desktop plugins**.
 - **Mais de uma máquina:** instale em cada Hermes que você quer ver.
+- **Mais de um perfil:** uma instalação mostra e troca a conta de todos.
+  - Para a conversa continuar quando o limite do Claude acaba, instale também em cada perfil: `hermes --profile NOME plugins install pedroberaldo87/hermes-switchboard/plugin --enable`, e reinicie o Hermes.
 - **Antes de desinstalar em cada máquina**, mande `/accounts release` num chat do Hermes para liberar as contas reservadas.
   - Confira cada assinatura. Se alguma não carregar ou uma conta continuar reservada, resolva o problema e tente de novo antes de remover o plugin.
   - Depois rode `hermes plugins remove hermes-switchboard`.
@@ -214,6 +218,13 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
   - Sem outra conta com folga, ou sem leitura dos limites, não troca nada e avisa.
   - O seu clique sempre vence.
   - O Hermes precisa estar aberto naquela máquina.
+- **Quando o limite acaba no meio da conversa (Claude):** com a troca automática ligada, ele troca a conta e o Hermes manda a mensagem de novo.
+  - Segue a sua ordem e as contas que você deixou de fora. Se nenhuma estiver abaixo da sua porcentagem, serve uma que ainda tenha saldo.
+  - A conta nova lê a conversa inteira uma vez, o que gasta um pouco do limite dela. Toda troca de conta faz isso.
+  - Com todas as contas cheias, a conversa para com a mensagem de limite, como antes.
+  - Uma conversa que fica na conta antiga, como descrito acima, não é movida.
+  - Vale nos perfis em que o plugin está ligado. Veja [Instalação](#instalação).
+  - Não vale com `plugins.isolation: host`. O resto do plugin funciona.
 
 </details>
 
@@ -276,6 +287,8 @@ Você quer saber quanto resta em cada plano de IA.<br>Não quer abrir três site
 - **O banco de sessões de cada perfil:** só com **Mostrar uso por perfil** ligado.
 - **Em segundo plano:** a barra pede uma leitura nova a cada um ou dois minutos.
   - Com a troca automática ligada, um Hermes em cada máquina lê a conta em uso a cada dois a cinco minutos.
+- **Mensagens:** cada pedido ao modelo passa pelo plugin na saída, para ele poder agir quando o Claude recusa um.
+  - Ele olha para qual provedor o pedido vai e o erro que volta. Não lê, não muda e não guarda o que você escreve.
 
 </details>
 
@@ -336,6 +349,7 @@ Projeto independente, sem vínculo nem apoio da Nous Research, da Anthropic, da 
 
 - **Pedro Beraldo** definiu o produto, as regras e o que é publicado.
 - **Um agente de IA com modelos Claude** escreveu o código e os testes.
+- **[@shigaeff](https://github.com/shigaeff)** deu a ideia de seguir na próxima conta quando o Claude recusa uma mensagem.
 - **O Hermes Agent** é feito pela Nous Research, com licença MIT.
 - Os nomes de produtos pertencem aos seus donos.
 

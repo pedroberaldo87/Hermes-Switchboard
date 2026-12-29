@@ -134,15 +134,17 @@ def use(body: Use):
     def do():
         limits.refuse_signed_out(body.provider, body.account)
         with store.lock():
-            done = pool.switch(body.provider, body.account, rest_others=not body.auto)
-            auto.chosen(body.provider, body.account)
-            return done
+            return auto.use(body.provider, body.account, rest_others=not body.auto)
     return _answer(do)
 
 
 @router.post("/rest")
 def rest(body: Rest):
-    return _answer(_locked(lambda: pool.rest(body.provider, body.account, body.until)))
+    def do():
+        pool.rest(body.provider, body.account, body.until)
+        if body.until is None:
+            auto.woken(body.provider, body.account)
+    return _answer(_locked(do))
 
 
 @router.post("/name")

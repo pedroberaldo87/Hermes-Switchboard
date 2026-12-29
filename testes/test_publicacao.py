@@ -100,7 +100,8 @@ def test_vigia_que_nao_carrega_tenta_de_novo(monkeypatch):
             return super().wait(0.01 if s == 60 else s)
     monkeypatch.setattr(raiz.threading, "Event", Rapido)
     sair = []
-    raiz.register(SimpleNamespace(on_unload=sair.append, register_rpc=lambda *a: None, register_command=lambda *a, **k: None))
+    raiz.register(SimpleNamespace(on_unload=sair.append, register_rpc=lambda *a: None, register_command=lambda *a, **k: None,
+                                  register_middleware=lambda *a: None, register_hook=lambda *a: None))
     assert pronto.wait(5) and len(tentou) == 2
     sair[0]()
 

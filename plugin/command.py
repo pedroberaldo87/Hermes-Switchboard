@@ -144,8 +144,7 @@ def run(raw: str = "") -> str:
                 raise store.Refused("signed_out")
             limits.refuse_signed_out(provider, a["id"])
             with store.lock():
-                r = pool.switch(provider, a["id"], rest_others=not block["auto"])
-                auto.chosen(provider, a["id"])
+                r = auto.use(provider, a["id"], rest_others=not block["auto"])
         except store.Refused as e:
             return w["busy"] if e.key == "busy" else w["stuck"].format(names=e.values["profiles"]) \
                 if e.key == "recover_failed" else w["failed"].format(why=w.get(e.key, w["other"]))

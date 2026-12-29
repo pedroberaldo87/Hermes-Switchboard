@@ -77,6 +77,19 @@ def scope(home: Path):
         reset_hermes_home_override(token)
 
 
+@contextlib.contextmanager
+def signed(home: Path):
+    """scope(), with the settings a provider may read there: a Hermes that serves many profiles refuses to answer without
+    them, and outside a chat nobody has put them in place."""
+    from agent.secret_scope import build_profile_secret_scope, reset_secret_scope, set_secret_scope
+    with scope(home):
+        token = set_secret_scope(build_profile_secret_scope(home), profile_home=str(home))
+        try:
+            yield
+        finally:
+            reset_secret_scope(token)
+
+
 def data_dir() -> Path:
     p = root() / "plugin-data" / PLUGIN_ID
     p.mkdir(parents=True, exist_ok=True)

@@ -122,6 +122,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 | **Panel** | Choose a machine on top and an account below. Every card shows its limits and which machines use it |
 | **All machines** | Change account everywhere at once. It says where a sign-in is still missing |
 | **Automatic change** | For each subscription: at which percentage, to which account, and whether it goes back |
+| **The chat goes on** | With the automatic change on, a message Claude refuses for a spent limit goes again from the next account, with the same model and history |
 | **Forecast** | Whether the limit lasts until it renews, or when it ends |
 | **Warnings** | A notice at 75% and at 90%, with a button to change account |
 | **Rest** | Keep an account out of use until its limit renews |
@@ -153,6 +154,7 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 - **Automated tests:** the server and the interface, on macOS, with fake accounts.
   - Changing, undoing after a failure and recovering after a crash.
   - Two changes at the same time.
+  - A limit that ends in the middle of a chat, with Hermes's own agent and simulated answers from Claude.
 - **Real accounts:** reading accounts and limits ran on three Macs.
 - **Not run yet:**
   - A change between two real accounts, by hand or automatic.
@@ -178,6 +180,8 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 
 - **Not on the list?** Press `⌘K` (`Ctrl K` on Windows and Linux) and run **Reload desktop plugins**.
 - **More than one machine:** install it on each Hermes you want to see.
+- **More than one profile:** one install shows and changes the account of all of them.
+  - To keep chats going when a Claude limit ends, install it in each profile too: `hermes --profile NAME plugins install pedroberaldo87/hermes-switchboard/plugin --enable`, then restart Hermes.
 - **Before uninstalling on each machine**, send `/accounts release` in a Hermes chat to free reserved accounts.
   - Check each subscription. If one fails to load or an account stays reserved, resolve the issue and retry before removing the plugin.
   - Then run `hermes plugins remove hermes-switchboard`.
@@ -214,6 +218,13 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
   - With no other account with room, or no reading of the limits, it changes nothing and says so.
   - Your own click always wins.
   - Hermes must be open on that machine.
+- **When a limit ends in the middle of a chat (Claude):** with the automatic change on, it changes account and Hermes sends the message again.
+  - It follows your order and the accounts you left out. If none is below your percentage, one with anything left will do.
+  - The new account reads the whole conversation once, which uses some of its limit. Any change of account does.
+  - With every account full, the chat stops with the limit message, as before.
+  - A chat that stays on an old account, as described above, is not moved.
+  - It works in the profiles where the plugin is on. See [Installation](#installation).
+  - It does not work with `plugins.isolation: host`. The rest of the plugin does.
 
 </details>
 
@@ -276,6 +287,8 @@ You want to know how much of each AI plan is left.<br>You do not want to open th
 - **The session database of each profile:** only with **Show use by profile** on.
 - **In the background:** the status bar asks for a new reading every one or two minutes.
   - With automatic change on, one Hermes on each machine reads the account in use every two to five minutes.
+- **Messages:** each model request passes through the plugin on its way out, so it can act when Claude refuses one.
+  - It looks at which provider it goes to and at the error that comes back. It does not read, change or keep what you write.
 
 </details>
 
@@ -336,6 +349,7 @@ Independent project, not affiliated with or endorsed by Nous Research, Anthropic
 
 - **Pedro Beraldo** defined the product, its rules and what ships.
 - **An AI agent using Claude models** wrote the code and the tests.
+- **[@shigaeff](https://github.com/shigaeff)** gave us the idea of going on in the next account when Claude refuses a message.
 - **Hermes Agent** is made by Nous Research, under the MIT license.
 - Product names belong to their owners.
 
